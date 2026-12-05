@@ -3,3 +3,6 @@
 *.html
 *.json
 *.ts
+
+/obj
+
