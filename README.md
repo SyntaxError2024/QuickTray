@@ -43,13 +43,7 @@ It integrates into the Windows notification area (*System Tray*) and opens, with
 
 ### Build Commands
 
-Using the batch script (encoded in Windows-1252):
-
-```bat
-build.bat
-```
-
-Or directly via `Makefile`:
+Using `mingw32-make.exe`:
 
 ```bat
 mingw32-make.exe
@@ -64,10 +58,14 @@ mingw64-make
 To clean object files (`obj/*.o`, `obj/*.res`) and the executable:
 
 ```bat
-build.bat clean
+mingw32-make clean
 ```
 
 The generated executable is `QuickTray.exe` in the project root.
+
+### Download a Prebuilt Binary
+
+A prebuilt Windows x64 `QuickTray.exe` is published automatically to the rolling **[latest release](https://github.com/SyntaxError2024/QuickTray/releases/latest)** by GitHub Actions on every push to `main`.
 
 ---
 
@@ -75,12 +73,12 @@ The generated executable is `QuickTray.exe` in the project root.
 
 ```text
 QuickTray/
-├── src/                # C sources, headers, resources (.rc, .ico, .manifest)
-├── obj/                # Compiled object and resource files (generated)
-├── docs/screenshots/   # Presentation screenshots
-├── Makefile            # MinGW build script (mingw32-make / mingw64-make)
-├── build.bat           # Windows-1252 build launcher
-└── README.md           # Project presentation
+├── src/                        # C sources, headers, resources (.rc, .ico, .manifest)
+├── obj/                        # Compiled object and resource files (generated)
+├── docs/screenshots/           # Presentation screenshots
+├── .github/workflows/          # CI: build and rolling release on push to main
+├── Makefile                    # MinGW build script (mingw32-make / mingw64-make)
+└── README.md                   # Project presentation
 ```
 
 ---
