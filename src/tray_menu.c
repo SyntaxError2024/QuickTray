@@ -354,7 +354,11 @@ UINT TrayMenuShow(HWND hOwnerWnd, const MENU_CONFIG *pCfg)
 
     GetCursorPos(&pt);
 
-    /* Microsoft KB135788: ensure foreground focus so clicking outside dismisses the menu */
+    /* Microsoft KB135788: TrackPopupMenuEx only dismisses on outside clicks when the
+       owner window is visible AND in the foreground. The host window is normally
+       hidden, so briefly show it (zero-size tool window = invisible to the user),
+       take the foreground, then restore its hidden state after dismissal. */
+    ShowWindow(hOwnerWnd, SW_SHOWNOACTIVATE);
     SetForegroundWindow(hOwnerWnd);
     uCmd = (UINT)TrackPopupMenuEx(
         hRootMenu,
@@ -365,6 +369,7 @@ UINT TrayMenuShow(HWND hOwnerWnd, const MENU_CONFIG *pCfg)
         NULL
     );
     PostMessageW(hOwnerWnd, WM_NULL, 0, 0);
+    ShowWindow(hOwnerWnd, SW_HIDE);
 
     DestroyMenu(hRootMenu);
     BitmapPoolDestroy(&pool);
