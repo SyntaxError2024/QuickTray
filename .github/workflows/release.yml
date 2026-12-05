@@ -1,0 +1,41 @@
+name: Build and Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install MinGW-w64
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-mingw-w64-x86-64-win32
+
+      - name: Build QuickTray.exe
+        run: make CC=x86_64-w64-mingw32-gcc WINDRES=x86_64-w64-mingw32-windres
+
+      - name: Package
+        run: |
+          mkdir -p dist
+          cp QuickTray.exe dist/
+          cd dist
+          zip QuickTray-win64.zip QuickTray.exe
+
+      - name: Publish rolling latest release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest \
+            dist/QuickTray.exe dist/QuickTray-win64.zip \
+            --title "QuickTray - Latest build (Windows x64)" \
+            --notes "Automated build of commit $GITHUB_SHA on $GITHUB_REF_NAME."
